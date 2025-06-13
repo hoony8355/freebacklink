@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>무료 백링크 사이트 모음 & 도메인 분석 툴</title>
+  <meta name="description" content="무료 백링크 사이트를 한곳에 모아 손쉽게 백링크를 생성하고 도메인 정보를 분석할 수 있는 종합 도구 모음입니다. SEO 최적화를 위한 필수 도구를 지금 바로 활용해보세요!" />
+  <meta name="keywords" content="무료 백링크 사이트, 백링크 생성, 도메인 분석, SEO 도구 모음" />
+  <style>
+    body {
+      font-family: sans-serif;
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    input, button {
+      padding: 8px;
+      font-size: 1rem;
+    }
+    #domain-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .domain-block {
+      padding: 8px 12px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      cursor: pointer;
+      background: #f9f9f9;
+      transition: background 0.2s;
+      user-select: none;
+    }
+    .domain-block.done {
+      background: #e0f7e9;
+      color: #2e7d32;
+    }
+    #progress-container {
+      width: 100%;
+      height: 20px;
+      background: #eee;
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 20px 0;
+    }
+    #progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #4caf50;
+      transition: width 0.4s ease;
+    }
+  </style>
+</head>
+<body>
+  <h1>무료 백링크 사이트 & 도메인 분석 툴 모음</h1>
+  <p>도메인을 입력하고 “생성하기” 버튼을 누른 후, 각 도구 블록을 클릭하면 순차적으로 링크가 열리고 프로그레스 바가 채워집니다. 무료 백링크 사이트를 통해 SEO 최적화를 시작해보세요!</p>
+  <input id="domainInput" placeholder="example.com" style="width:70%;" />
+  <button id="goBtn">생성하기</button>
+
+  <div id="progress-container">
+    <div id="progress-bar"></div>
+  </div>
+
+  <div id="domain-list"></div>
+
+  <script>
+    const templates = [
+      /* 백링크 및 도메인 분석 도구 */
+      'http://www.builtwith.com/{domain}',
+      'http://validator.w3.org/check?uri={domain}',
+      'http://whois.tools4noobs.com/info/{domain}',
+      'http://www.alexa.com/siteinfo/{domain}',
+      'http://www.alexa.com/data/details/?url={domain}',
+      'http://www.aboutdomain.org/backlinks/{domain}/',
+      'http://www.robtex.com/dns/{domain}.html',
+      'http://www.quantcast.com/{domain}',
+      'http://uptime.netcraft.com/up/graph?site={domain}',
+      'http://www.pageheat.com/heat/{domain}',
+      'http://www.aboutthedomain.com/{domain}',
+      'http://websiteshadow.com/{domain}',
+      'http://www.surcentro.com/en/info/{domain}',
+      'http://www.onlinewebcheck.com/check.php?url={domain}',
+      'http://websitevaluecalculator.org/{domain}',
+      'http://statswebsites.com/{domain}',
+      'http://whoisx.co.uk/{domain}',
+      'http://www.websiteaccountant.nl/{domain}',
+      'http://www.talkreviews.ro/{domain}',
+      'http://www.listenarabic.com/search?q={domain}&sa=Search',
+      'http://www.keywordspy.com/research/search.aspx?q={domain}&tab=domain-overview',
+      'http://boardreader.com/linkinfo/{domain}',
+      'https://semrush.com/info/{domain}',
+      'https://www.woorank.com/en/www/{domain}',
+      'http://archive.is/{domain}',
+      /* 추가: 기술 스택 분석 */
+      'https://www.wappalyzer.com/lookup/{domain}',
+      'https://www.similartech.com/website/{domain}',
+      /* 추가: 트래픽·경쟁사 비교 */
+      'https://www.similarweb.com/website/{domain}',
+      'https://ahrefs.com/site-explorer/overview/v2/subdomains/live?target={domain}',
+      /* 추가: 도메인·WHOIS 정보 */
+      'https://whois.domaintools.com/{domain}',
+      'https://www.whois.net/whois/{domain}',
+      /* 추가: 보안·SSL 검사 */
+      'https://www.ssllabs.com/ssltest/analyze.html?d={domain}',
+      'https://search.censys.io/hosts/{domain}',
+      /* 추가: 호스팅·인프라 */
+      'https://uptime.netcraft.com/up/graph?site={domain}',
+      'https://hostingchecker.com/checkhosting/{domain}',
+      /* 추가: 기타 유용 도구 */
+      'https://www.shodan.io/host/{domain}',
+      'https://web.archive.org/web/*/{domain}',
+      'https://developers.google.com/speed/pagespeed/insights/?url={domain}'
+    ];
+
+    const listEl = document.getElementById('domain-list');
+    const progressBar = document.getElementById('progress-bar');
+    let doneCount = 0;
+
+    document.getElementById('goBtn').addEventListener('click', () => {
+      const domain = document.getElementById('domainInput').value.trim();
+      if (!domain) return alert('도메인을 입력하세요.');
+      listEl.innerHTML = '';
+      doneCount = 0;
+      progressBar.style.width = '0%';
+
+      templates.forEach(tpl => {
+        const url = tpl.replace(/\{domain\}/g, encodeURIComponent(domain));
+        const host = new URL(url).host.replace(/^www\./, '');
+        const block = document.createElement('div');
+        block.className = 'domain-block';
+        block.textContent = host;
+        block.addEventListener('click', () => {
+          window.open(url, '_blank');
+          if (!block.classList.contains('done')) {
+            block.classList.add('done');
+            doneCount++;
+            const percent = Math.round((doneCount / templates.length) * 100);
+            progressBar.style.width = percent + '%';
+            if (doneCount === templates.length) {
+              setTimeout(() => alert('🎉 모든 링크 열기 완료!'), 200);
+            }
+          }
+        });
+        listEl.append(block);
+      });
+    });
+  </script>
+</body>
+</html>
